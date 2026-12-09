@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storybook Digital: Petualangan Donald & Mickey - Jadilah Pembeli Cerdas!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --book-cream: #fffdf7;
+      --primary-blue: #0284c7;
+      --primary-amber: #f59e0b;
+      --primary-green: #16a34a;
+      --primary-red: #dc2626;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at top left, #bae6fd 0%, #fef9c3 48%, #dcfce7 100%);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-story {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Bingkai Buku Digital Landscape 16:9 */
+    .storybook-wrapper {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem;
+    }
+
+    .book-frame {
+      background: var(--book-cream);
+      border-radius: 28px;
+      border: 6px solid #ffffff;
+      box-shadow:
+        0 20px 45px rgba(15, 23, 42, 0.16),
+        0 7px 0 #cbd5e1,
+        inset 0 0 0 3px #fde68a;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 1024px) {
+      .book-stage {
+        aspect-ratio: 16 / 9;
+        min-height: 555px;
+        max-height: 650px;
+      }
+    }
+
+    /* Animasi Membalik Halaman Buku 3D */
+    @keyframes pageTurnNext {
+      0% {
+        opacity: 0;
+        transform-origin: left center;
+        transform: perspective(1400px) rotateY(16deg) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform-origin: left center;
+        transform: perspective(1400px) rotateY(0deg) scale(1);
+      }
+    }
+
+    @keyframes pageTurnPrev {
+      0% {
+        opacity: 0;
+        transform-origin: right center;
+        transform: perspective(1400px) rotateY(-16deg) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform-origin: right center;
+        transform: perspective(1400px) rotateY(0deg) scale(1);
+      }
+    }
+
+    .anim-next {
+      animation: pageTurnNext 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .anim-prev {
+      animation: pageTurnPrev 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .float-slow {
+      animation: floatGentle 3.2s ease-in-out infinite;
+    }
+
+    /* Tombol 3D Ramah Anak */
+    .btn-kid {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      border-radius: 18px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .btn-kid:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+    }
+
+    .btn-kid:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .btn-kid:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #15803d;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #0369a1;
+    }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #422006;
+      box-shadow: 0 4px 0 #a16207;
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #9a3412;
+    }
+
+    /* Balon Percakapan Komik */
+    .dialogue-box {
+      border-radius: 16px;
+      padding: 0.55rem 0.85rem;
+      border-width: 2.5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Efek Sorot Saat Dibacakan Narator */
+    .speaking-active {
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.75);
+      background-color: #fefce8 !important;
+      transition: all 0.3s ease;
+    }
+
+    .story-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .story-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="storybook-wrapper">
+    <!-- BAR ATAS: IDENTITAS, AUDIO & NAVIGASI HALAMAN -->
+    <header class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-2">
+      <div class="flex items-center gap-2">
+        <span class="bg-white/95 border-2 border-amber-300 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-sky-900 shadow-sm">
+          📘 IPAS KELAS 3 SD • SDN 1 BULOK
+        </span>
+        <span id="page-badge" class="bg-sky-600 text-white px-3 py-1 rounded-full text-xs sm:text-sm font-story font-bold shadow-sm">
+          Halaman 1 / 14
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleBGM()" id="btn-bgm" class="btn-kid btn-yellow px-3 py-1.5 text-xs sm:text-sm" title="Musik Latar Ceria">
+          🎵 Musik: OFF
+        </button>
+        <button onclick="toggleAudio()" id="btn-audio" class="btn-kid btn-blue px-3 py-1.5 text-xs sm:text-sm" title="Efek Suara & Narasi">
+          🔊 Suara: ON
+        </button>
+        <select id="page-selector" onchange="jumpToPage(parseInt(this.value, 10))" aria-label="Pilih Halaman" class="bg-white border-2 border-sky-300 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer shadow-sm focus:outline-none">
+          <!-- Opsi halaman diisi oleh JS -->
+        </select>
+      </div>
+    </header>
+
+    <!-- BINGKAI UTAMA STORYBOOK 16:9 -->
+    <main class="book-frame">
+      <div id="book-stage" class="book-stage flex-1 flex flex-col justify-between">
+        <!-- Konten Halaman Aktif -->
+      </div>
+
+      <!-- NAVIGASI BAWAH BUKU -->
+      <footer class="bg-gradient-to-r from-amber-100 via-sky-50 to-emerald-100 border-t-2 border-amber-200 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button onclick="jumpToPage(0)" id="btn-home" class="btn-kid btn-yellow px-3.5 py-2 text-xs sm:text-sm">
+            🏠 HOME
+          </button>
+          <button onclick="prevPage()" id="btn-prev" class="btn-kid btn-blue px-4 py-2 text-xs sm:text-sm">
+            ⬅️ PREVIOUS
+          </button>
+        </div>
+
+        <button onclick="readCurrentPage()" id="btn-listen" class="btn-kid btn-orange px-5 py-2 text-xs sm:text-base shadow-md">
+          🔊 DENGARKAN CERITA
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button onclick="nextPage()" id="btn-next" class="btn-kid btn-green px-5 py-2 text-xs sm:text-sm">
+            NEXT ➡️
+          </button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- KREDIT PENGEMBANG -->
+    <div class="text-center mt-2 text-xs font-bold text-slate-700">
+      Pengembang: <span class="text-sky-900">Rina Listyosari, S.Pd. – Guru SDN 1 Bulok</span> • Materi: Bijak dalam Berbelanja (Subtopik: Uang)
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. STATE APLIKASI & MESIN AUDIO (WEB AUDIO API + WEB SPEECH API)
+    ========================================================================= */
+    const state = {
+      pageIndex: 0, // 0 s.d. 13 (14 Halaman)
+      direction: 'next',
+      audioOn: true,
+      bgmOn: false,
+      isSpeaking: false,
+      reflectionAnswers: ['', '', '', '', ''],
+      budgetSpend: '',
+      budgetItem: '',
+      budgetSave: ''
+    };
+
+    let audioCtx = null;
+    let bgmTimer = null;
+    let noteCursor = 0;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
+      if (!state.audioOn) return;
+      initAudioContext();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration + 0.02);
+    }
+
+    function playFlipSFX() {
+      playSound(392.00, 0.11, 'triangle', 0.06, 0);
+      playSound(523.25, 0.15, 'triangle', 0.06, 0.06);
+    }
+
+    function playSparkleSFX() {
+      playSound(523.25, 0.13, 'sine', 0.08, 0);
+      playSound(659.25, 0.13, 'sine', 0.08, 0.08);
+      playSound(783.99, 0.15, 'sine', 0.08, 0.16);
+      playSound(1046.5, 0.26, 'sine', 0.09, 0.24);
+    }
+
+    function toggleBGM() {
+      initAudioContext();
+      const btn = document.getElementById('btn-bgm');
+      if (state.bgmOn) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+        state.bgmOn = false;
+        btn.textContent = '🎵 Musik: OFF';
+      } else {
+        state.bgmOn = true;
+        btn.textContent = '🎶 Musik: ON';
+        const ceriaMelody = [523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 698.46, 783.99, 659.25, 523.25, 587.33];
+        noteCursor = 0;
+        bgmTimer = setInterval(() => {
+          if (!state.bgmOn || !state.audioOn || state.isSpeaking) return;
+          playSound(ceriaMelody[noteCursor % ceriaMelody.length], 0.34, 'sine', 0.025, 0);
+          noteCursor++;
+        }, 500);
+      }
+    }
+
+    function toggleAudio() {
+      state.audioOn = !state.audioOn;
+      const btn = document.getElementById('btn-audio');
+      btn.textContent = state.audioOn ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+      if (!state.audioOn) stopNarration();
+    }
+
+    function stopNarration() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      state.isSpeaking = false;
+      const card = document.getElementById('narrative-panel');
+      if (card) card.classList.remove('speaking-active');
+      const btn = document.getElementById('btn-listen');
+      if (btn) btn.innerHTML = '🔊 DENGARKAN CERITA';
+    }
+
+    function speakIndonesian(text) {
+      if (!state.audioOn || !('speechSynthesis' in window)) return;
+      if (state.isSpeaking) {
+        stopNarration();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      utter.rate = 0.94;
+      utter.pitch = 1.15;
+
+      const voices = window.speechSynthesis.getVoices();
+      const idVoice =
+        voices.find(v => (v.lang.includes('id') || v.lang.includes('ID')) && /female|perempuan|gadis|damayanti|google bahasa indonesia/i.test(v.name)) ||
+        voices.find(v => v.lang.includes('id') || v.lang.includes('ID'));
+      if (idVoice) utter.voice = idVoice;
+
+      utter.onstart = () => {
+        state.isSpeaking = true;
+        const card = document.getElementById('narrative-panel');
+        if (card) card.classList.add('speaking-active');
+        const btn = document.getElementById('btn-listen');
+        if (btn) btn.innerHTML = '⏹️ BERHENTI';
+      };
+
+      utter.onend = () => stopNarration();
+      utter.onerror = () => stopNarration();
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    /* =========================================================================
+       2. GENERATOR KARAKTER SVG KARTUN 3D KONSISTEN (DONALD DUCK & MICKEY MOUSE)
+       Konsistensi 100% di seluruh halaman:
+       - Donald Duck: Bebek putih lucu, baju pelaut biru dengan kerah putih,
+         pita merah di dada, topi pelaut biru dengan pita hitam, paruh & kaki oranye.
+       - Mickey Mouse: Tikus hitam lucu bertelinga bulat besar, celana merah
+         dengan 2 kancing putih, sarung tangan putih, dan sepatu kuning besar.
+    ========================================================================= */
+    function getSVGDefs() {
+      return `
+        <defs>
+          <!-- Langit & Lantai -->
+          <linearGradient id="skyMarket" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7dd3fc"/>
+            <stop offset="65%" stop-color="#e0f2fe"/>
+            <stop offset="100%" stop-color="#fef9c3"/>
+          </linearGradient>
+          <linearGradient id="groundMarket" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fde68a"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+          <linearGradient id="meadowGreen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#86efac"/>
+            <stop offset="100%" stop-color="#22c55e"/>
+          </linearGradient>
+
+          <!-- Gradasi Donald Duck -->
+          <radialGradient id="donaldFeather" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="70%" stop-color="#f8fafc"/>
+            <stop offset="100%" stop-color="#e2e8f0"/>
+          </radialGradient>
+          <linearGradient id="sailorBlue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#0284c7"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+          <linearGradient id="duckOrange" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#ea580c"/>
+          </linearGradient>
+
+          <!-- Gradasi Mickey Mouse -->
+          <radialGradient id="mickeyBlack" cx="35%" cy="25%" r="70%">
+            <stop offset="0%" stop-color="#475569"/>
+            <stop offset="55%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </radialGradient>
+          <radialGradient id="mickeyFaceSkin" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#ffedd5"/>
+            <stop offset="100%" stop-color="#fed7aa"/>
+          </radialGradient>
+          <linearGradient id="mickeyRedPants" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f87171"/>
+            <stop offset="55%" stop-color="#dc2626"/>
+            <stop offset="100%" stop-color="#991b1b"/>
+          </linearGradient>
+          <linearGradient id="mickeyYellowShoe" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="100%" stop-color="#eab308"/>
+          </linearGradient>
+
+          <filter id="shadow3D" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.18"/>
+          </filter>
+        </defs>
+      `;
+    }
+
+    /**
+     * Render Karakter DONALD DUCK (Konsisten)
+     * @param {Object} opts - { x, y, scale, flip, mood, prop }
+     */
+    function drawDonald(opts = {}) {
+      const {
+        x = 175,
+        y = 250,
+        scale = 1,
+        flip = false,
+        mood = 'happy', // happy | excited | surprised | proud | thinking
+        prop = 'none'   // none | basket | money | coin | handsUp
+      } = opts;
+
+      const transform = `translate(${x}, ${y}) scale(${flip ? -scale : scale}, ${scale})`;
+
+      let browSVG = `
+        <path d="M -20 -26 Q -12 -32 -4 -26" stroke="#0f172a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M 4 -26 Q 12 -32 20 -26" stroke="#0f172a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      `;
+      let beakMouth = `<path d="M -16 6 Q 0 18 16 6" stroke="#9a3412" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+
+      if (mood === 'surprised' || mood === 'thinking') {
+        browSVG = `
+          <path d="M -21 -30 Q -12 -37 -4 -28" stroke="#0f172a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M 4 -28 Q 12 -37 21 -30" stroke="#0f172a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        `;
+        beakMouth = `<ellipse cx="0" cy="9" rx="8" ry="6" fill="#be123c" stroke="#9a3412" stroke-width="2"/>`;
+      } else if (mood === 'excited' || mood === 'proud') {
+        beakMouth = `<path d="M -17 5 Q 0 21 17 5 Z" fill="#fb7185" stroke="#9a3412" stroke-width="2.2"/>`;
+      }
+
+      let armsSVG = `
+        <path d="M -28 38 Q -48 52 -42 70" stroke="url(#sailorBlue)" stroke-width="14" stroke-linecap="round" fill="none"/>
+        <circle cx="-42" cy="72" r="8.5" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.8"/>
+        <path d="M 28 38 Q 48 52 42 70" stroke="url(#sailorBlue)" stroke-width="14" stroke-linecap="round" fill="none"/>
+        <circle cx="42" cy="72" r="8.5" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.8"/>
+      `;
+
+      if (prop === 'handsUp') {
+        armsSVG = `
+          <path d="M -28 36 Q -52 14 -45 -8" stroke="url(#sailorBlue)" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <circle cx="-45" cy="-10" r="8.5" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.8"/>
+          <path d="M 28 36 Q 52 14 45 -8" stroke="url(#sailorBlue)" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <circle cx="45" cy="-10" r="8.5" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.8"/>
+        `;
+      } else if (prop === 'basket') {
+        armsSVG = `
+          <!-- Keranjang Belanja Penuh Barang -->
+          <g transform="translate(46, 56)">
+            <path d="M -22 10 L 22 10 L 17 36 L -17 36 Z" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+            <path d="M -16 10 Q 0 -10 16 10" stroke="#78350f" stroke-width="3" fill="none"/>
+            <!-- Buku & Apel di dalam keranjang -->
+            <rect x="-12" y="-2" width="12" height="12" rx="2" fill="#38bdf8"/>
+            <circle cx="7" cy="4" r="6.5" fill="#ef4444"/>
+          </g>
+          <path d="M -28 38 Q -46 54 -38 72" stroke="url(#sailorBlue)" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <circle cx="-38" cy="73" r="8.5" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.8"/>
+          <path d="M 28 38 Q 42 46 46 56" stroke="url(#sailorBlue)" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <circle cx="46" cy="56" r="8.5" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.8"/>
+        `;
+      } else if (prop === 'money') {
+        armsSVG = `
+          <!-- Uang Rupiah di Tangan Donald -->
+          <g transform="translate(48, 54) rotate(-10)">
+            <rect x="-18" y="-10" width="36" height="20" rx="4" fill="#c084fc" stroke="#6b21a8" stroke-width="1.8"/>
+            <text x="0" y="3" text-anchor="middle" font-size="7" font-weight="bold" fill="#ffffff">Rp10.000</text>
+          </g>
+          <path d="M -28 38 Q -46 54 -38 72" stroke="url(#sailorBlue)" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <circle cx="-38" cy="73" r="8.5" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.8"/>
+          <path d="M 28 38 Q 42 46 44 56" stroke="url(#sailorBlue)" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <circle cx="44" cy="56" r="8.5" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.8"/>
+        `;
+      } else if (prop === 'coin') {
+        armsSVG = `
+          <!-- Koin Rupiah untuk Ditabung -->
+          <circle cx="48" cy="52" r="10" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+          <text x="48" y="55" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#854d0e">Rp</text>
+          <path d="M -28 38 Q -46 54 -38 72" stroke="url(#sailorBlue)" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <circle cx="-38" cy="73" r="8.5" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.8"/>
+          <path d="M 28 38 Q 42 46 45 54" stroke="url(#sailorBlue)" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <circle cx="45" cy="54" r="8.5" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.8"/>
+        `;
+      }
+
+      return `
+        <g transform="${transform}" filter="url(#shadow3D)">
+          <!-- Bayangan Lantai -->
+          <ellipse cx="0" cy="116" rx="44" ry="11" fill="#0f172a" opacity="0.18"/>
+
+          <!-- Kaki Bebek Oranye Berselaput -->
+          <rect x="-20" y="88" width="12" height="20" rx="5" fill="url(#duckOrange)"/>
+          <path d="M -28 108 Q -14 102 -2 108 L -4 115 L -26 115 Z" fill="url(#duckOrange)" stroke="#c2410c" stroke-width="1.5"/>
+          <rect x="8" y="88" width="12" height="20" rx="5" fill="url(#duckOrange)"/>
+          <path d="M 2 108 Q 14 102 28 108 L 26 115 L 4 115 Z" fill="url(#duckOrange)" stroke="#c2410c" stroke-width="1.5"/>
+
+          <!-- Badan Bulat Putih (Bulu Bawah) -->
+          <ellipse cx="0" cy="76" rx="32" ry="24" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.5"/>
+          <!-- Ekor Bulu Bebek Lucu -->
+          <path d="M -28 72 L -44 64 L -36 80 Z" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.5"/>
+
+          <!-- Baju Pelaut Biru Donald -->
+          <path d="M -30 34 C -32 62, 32 62, 30 34 L 24 24 L -24 24 Z" fill="url(#sailorBlue)" stroke="#0369a1" stroke-width="1.8"/>
+          <!-- Kerah Pelaut Putih -->
+          <path d="M -24 24 L 0 42 L 24 24 L 18 20 L 0 34 L -18 20 Z" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+          <!-- Pita Merah Ciri Khas Donald -->
+          <polygon points="0,36 -11,30 -11,44" fill="#ef4444" stroke="#991b1b" stroke-width="1.3"/>
+          <polygon points="0,36 11,30 11,44" fill="#ef4444" stroke="#991b1b" stroke-width="1.3"/>
+          <circle cx="0" cy="37" r="4" fill="#dc2626"/>
+
+          ${armsSVG}
+
+          <!-- Kepala Bulat Putih Menggemaskan -->
+          <ellipse cx="0" cy="-6" rx="35" ry="32" fill="url(#donaldFeather)" stroke="#cbd5e1" stroke-width="1.5"/>
+
+          <!-- Topi Pelaut Biru Donald di Atas Kepala -->
+          <g transform="translate(0, -36) rotate(-6)">
+            <ellipse cx="0" cy="0" rx="26" ry="11" fill="url(#sailorBlue)" stroke="#0369a1" stroke-width="1.8"/>
+            <rect x="-18" y="4" width="36" height="6" rx="3" fill="#0f172a"/>
+            <path d="M 16 6 L 26 16 L 20 18 L 12 8 Z" fill="#0f172a"/>
+          </g>
+
+          <!-- Mata Biru Ekspresif -->
+          <ellipse cx="-12" cy="-12" rx="7.5" ry="9.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+          <ellipse cx="12" cy="-12" rx="7.5" ry="9.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+          <circle cx="-11" cy="-11" r="4.5" fill="#0284c7"/>
+          <circle cx="13" cy="-11" r="4.5" fill="#0284c7"/>
+          <circle cx="-9.5" cy="-13.5" r="2" fill="#ffffff"/>
+          <circle cx="14.5" cy="-13.5" r="2" fill="#ffffff"/>
+
+          <!-- Pipi Merah Muda -->
+          <ellipse cx="-22" cy="-1" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.45"/>
+          <ellipse cx="22" cy="-1" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.45"/>
+
+          <!-- Paruh Bebek Oranye Cerah -->
+          <ellipse cx="0" cy="5" rx="21" ry="12" fill="url(#duckOrange)" stroke="#c2410c" stroke-width="1.8"/>
+          ${browSVG}
+          ${beakMouth}
+        </g>
+      `;
+    }
+
+    /**
+     * Render Karakter MICKEY MOUSE (Konsisten)
+     * @param {Object} opts - { x, y, scale, flip, mood, prop }
+     */
+    function drawMickey(opts = {}) {
+      const {
+        x = 325,
+        y = 252,
+        scale = 1,
+        flip = false,
+        mood = 'happy', // happy | explain | proud | handsUp
+        prop = 'none'   // none | list | money | basket | handsUp
+      } = opts;
+
+      const transform = `translate(${x}, ${y}) scale(${flip ? -scale : scale}, ${scale})`;
+
+      let mouthSVG = `<path d="M -14 7 Q 0 20 14 7" stroke="#0f172a" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+      if (mood === 'explain' || mood === 'proud') {
+        mouthSVG = `<path d="M -15 6 Q 0 22 15 6 Z" fill="#fb7185" stroke="#0f172a" stroke-width="2.2"/>`;
+      }
+
+      let armsSVG = `
+        <path d="M -25 36 Q -44 52 -38 68" stroke="url(#mickeyBlack)" stroke-width="12" stroke-linecap="round" fill="none"/>
+        <circle cx="-38" cy="70" r="8.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <path d="M 25 36 Q 44 52 38 68" stroke="url(#mickeyBlack)" stroke-width="12" stroke-linecap="round" fill="none"/>
+        <circle cx="38" cy="70" r="8.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+      `;
+
+      if (mood === 'handsUp' || prop === 'handsUp') {
+        armsSVG = `
+          <path d="M -25 34 Q -48 12 -42 -10" stroke="url(#mickeyBlack)" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <circle cx="-42" cy="-12" r="8.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+          <path d="M 25 34 Q 48 12 42 -10" stroke="url(#mickeyBlack)" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <circle cx="42" cy="-12" r="8.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        `;
+      } else if (mood === 'explain') {
+        armsSVG = `
+          <path d="M -25 34 Q -48 18 -44 -2" stroke="url(#mickeyBlack)" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <circle cx="-44" cy="-4" r="8.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+          <path d="M 25 36 Q 44 52 38 68" stroke="url(#mickeyBlack)" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <circle cx="38" cy="70" r="8.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        `;
+      } else if (prop === 'list') {
+        armsSVG = `
+          <!-- Daftar Belanja Bijak -->
+          <g transform="translate(-46, 46)">
+            <rect x="-14" y="-16" width="28" height="34" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+            <line x1="-8" y1="-8" x2="8" y2="-8" stroke="#16a34a" stroke-width="2.5"/>
+            <line x1="-8" y1="0" x2="8" y2="0" stroke="#16a34a" stroke-width="2.5"/>
+            <line x1="-8" y1="8" x2="4" y2="8" stroke="#16a34a" stroke-width="2.5"/>
+          </g>
+          <path d="M -25 36 Q -40 46 -42 54" stroke="url(#mickeyBlack)" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <circle cx="-42" cy="54" r="8.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+          <path d="M 25 36 Q 44 52 38 68" stroke="url(#mickeyBlack)" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <circle cx="38" cy="70" r="8.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        `;
+      } else if (prop === 'money') {
+        armsSVG = `
+          <!-- Lembar Uang Rupiah -->
+          <g transform="translate(-48, 52) rotate(8)">
+            <rect x="-18" y="-10" width="36" height="20" rx="4" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/>
+            <text x="0" y="3" text-anchor="middle" font-size="7" font-weight="bold" fill="#052e16">Rp8.000</text>
+          </g>
+          <path d="M -25 36 Q -40 46 -44 54" stroke="url(#mickeyBlack)" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <circle cx="-44" cy="54" r="8.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+          <path d="M 25 36 Q 44 52 38 68" stroke="url(#mickeyBlack)" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <circle cx="38" cy="70" r="8.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        `;
+      }
+
+      return `
+        <g transform="${transform}" filter="url(#shadow3D)">
+          <!-- Bayangan Lantai -->
+          <ellipse cx="0" cy="116" rx="44" ry="11" fill="#0f172a" opacity="0.18"/>
+
+          <!-- Ekor Tikus Hitam Melengkung -->
+          <path d="M 22 76 Q 58 64 52 36" stroke="#0f172a" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+          <!-- Kaki & Sepatu Kuning Besar Ciri Khas Mickey -->
+          <rect x="-20" y="84" width="12" height="18" rx="5" fill="url(#mickeyBlack)"/>
+          <ellipse cx="-18" cy="107" rx="16" ry="8.5" fill="url(#mickeyYellowShoe)" stroke="#ca8a04" stroke-width="1.8"/>
+          <rect x="8" y="84" width="12" height="18" rx="5" fill="url(#mickeyBlack)"/>
+          <ellipse cx="18" cy="107" rx="16" ry="8.5" fill="url(#mickeyYellowShoe)" stroke="#ca8a04" stroke-width="1.8"/>
+
+          <!-- Badan Hitam -->
+          <ellipse cx="0" cy="48" rx="26" ry="26" fill="url(#mickeyBlack)"/>
+
+          <!-- Celana Merah Mickey dengan Dua Kancing Putih -->
+          <path d="M -27 56 C -28 88, 28 88, 27 56 Z" fill="url(#mickeyRedPants)" stroke="#991b1b" stroke-width="1.8"/>
+          <ellipse cx="-10" cy="68" rx="4.5" ry="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+          <ellipse cx="10" cy="68" rx="4.5" ry="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+
+          ${armsSVG}
+
+          <!-- Telinga Bulat Besar Ciri Khas Mickey -->
+          <circle cx="-28" cy="-32" r="19" fill="url(#mickeyBlack)"/>
+          <circle cx="28" cy="-32" r="19" fill="url(#mickeyBlack)"/>
+
+          <!-- Kepala Hitam Bulat -->
+          <ellipse cx="0" cy="-6" rx="32" ry="30" fill="url(#mickeyBlack)"/>
+
+          <!-- Area Wajah Cerah Ramah -->
+          <path d="M -18 -16 C -18 -26, -2 -26, 0 -14 C 2 -26, 18 -26, 18 -16 C 24 -8, 24 14, 0 18 C -24 14, -24 -8, -18 -16 Z" fill="url(#mickeyFaceSkin)"/>
+
+          <!-- Mata Ekspresif -->
+          <ellipse cx="-9" cy="-10" rx="5.8" ry="8.2" fill="#ffffff"/>
+          <ellipse cx="9" cy="-10" rx="5.8" ry="8.2" fill="#ffffff"/>
+          <circle cx="-8.5" cy="-9" r="3.6" fill="#0f172a"/>
+          <circle cx="9.5" cy="-9" r="3.6" fill="#0f172a"/>
+          <circle cx="-7" cy="-11.5" r="1.5" fill="#ffffff"/>
+          <circle cx="11" cy="-11.5" r="1.5" fill="#ffffff"/>
+
+          <!-- Pipi & Hidung Hitam Mengilap -->
+          <ellipse cx="-17" cy="1" rx="4.8" ry="2.8" fill="#fb7185" opacity="0.45"/>
+          <ellipse cx="17" cy="1" rx="4.8" ry="2.8" fill="#fb7185" opacity="0.45"/>
+          <ellipse cx="0" cy="0" rx="6.5" ry="4.5" fill="#0f172a"/>
+          <ellipse cx="-2" cy="-1.5" rx="2" ry="1.2" fill="#ffffff" opacity="0.7"/>
+
+          ${mouthSVG}
+        </g>
+      `;
+    }
+
+    // Latar Pasar Tradisional & Toko yang Cerah dan Penuh Warna
+    function drawMarketScene(variant = 'market') {
+      return `
+        <rect width="600" height="400" fill="url(#skyMarket)"/>
+        <!-- Matahari Hangat -->
+        <circle cx="530" cy="54" r="32" fill="#fde047"/>
+        <circle cx="530" cy="54" r="42" fill="#fef08a" opacity="0.35"/>
+
+        <!-- Awan Putih -->
+        <g fill="#ffffff" opacity="0.9">
+          <ellipse cx="95" cy="52" rx="34" ry="14"/>
+          <ellipse cx="120" cy="48" rx="26" ry="16"/>
+          <ellipse cx="320" cy="44" rx="30" ry="12"/>
+        </g>
+
+        <!-- Lantai Pasar / Rumput -->
+        <path d="M 0 245 Q 300 225 600 245 L 600 400 L 0 400 Z" fill="url(#meadowGreen)"/>
+        <path d="M 0 280 L 600 280 L 600 400 L 0 400 Z" fill="url(#groundMarket)"/>
+
+        ${variant === 'market' ? `
+          <!-- Kios Pasar Tradisional Kiri & Kanan -->
+          <g opacity="0.95">
+            <!-- Kios Alat Tulis & Buku -->
+            <rect x="35" y="135" width="150" height="125" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <path d="M 25 140 Q 45 158 65 140 Q 85 158 105 140 Q 125 158 145 140 Q 165 158 195 140 L 185 110 L 35 110 Z" fill="#ef4444"/>
+            <rect x="65" y="96" width="90" height="18" rx="6" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+            <text x="110" y="108" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="9" font-weight="bold" fill="#ffffff">TOKO ALAT TULIS</text>
+            <!-- Rak Buku & Pensil -->
+            <rect x="55" y="175" width="24" height="30" rx="3" fill="#38bdf8"/>
+            <rect x="85" y="175" width="24" height="30" rx="3" fill="#fb923c"/>
+            <rect x="120" y="180" width="8" height="25" rx="2" fill="#facc15"/>
+            <rect x="132" y="180" width="8" height="25" rx="2" fill="#4ade80"/>
+
+            <!-- Kios Buah & Makanan Sehat -->
+            <rect x="415" y="135" width="150" height="125" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+            <path d="M 405 140 Q 425 158 445 140 Q 465 158 485 140 Q 505 158 525 140 Q 545 158 575 140 L 565 110 L 415 110 Z" fill="#facc15"/>
+            <rect x="445" y="96" width="90" height="18" rx="6" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+            <text x="490" y="108" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="9" font-weight="bold" fill="#ffffff">PASAR PINTAR</text>
+            <!-- Buah Apel & Jeruk -->
+            <circle cx="445" cy="195" r="11" fill="#ef4444"/>
+            <circle cx="468" cy="195" r="11" fill="#f97316"/>
+            <circle cx="492" cy="195" r="11" fill="#22c55e"/>
+            <circle cx="516" cy="195" r="11" fill="#facc15"/>
+          </g>
+        ` : `
+          <!-- Suasana Rumah / Ruang Belajar Cerah -->
+          <rect x="40" y="115" width="520" height="165" rx="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+          <rect x="75" y="135" width="110" height="80" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/>
+          <line x1="130" y1="135" x2="130" y2="215" stroke="#0284c7" stroke-width="3"/>
+          <line x1="75" y1="175" x2="185" y2="175" stroke="#0284c7" stroke-width="3"/>
+        `}
+      `;
+    }
+
+    // Helper Ilustrasi Uang Rupiah di dalam SVG
+    function drawSVGRupiah(x, y, label, colorBg, colorText, isCoin = false) {
+      if (isCoin) {
+        return `
+          <g transform="translate(${x}, ${y})" filter="url(#shadow3D)">
+            <circle cx="0" cy="0" r="24" fill="${colorBg}" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="0" cy="0" r="19" fill="none" stroke="${colorText}" stroke-width="1" stroke-dasharray="3,2"/>
+            <text x="0" y="4" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="bold" fill="${colorText}">${label}</text>
+          </g>
+        `;
+      }
+      return `
+        <g transform="translate(${x}, ${y})" filter="url(#shadow3D)">
+          <rect x="-46" y="-22" width="92" height="44" rx="8" fill="${colorBg}" stroke="#ffffff" stroke-width="2.5"/>
+          <text x="0" y="-8" text-anchor="middle" font-size="6.5" font-weight="bold" fill="${colorText}" opacity="0.8">BANK INDONESIA</text>
+          <text x="0" y="7" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="bold" fill="${colorText}">${label}</text>
+          <text x="0" y="17" text-anchor="middle" font-size="6" font-weight="bold" fill="${colorText}" opacity="0.75">RUPIAH</text>
+        </g>
+      `;
+    }
+
+    /* =========================================================================
+       3. DATA 14 HALAMAN STORYBOOK LENGKAP
+       (Halaman 1-12 Cerita Utama + Halaman 13 Refleksi + Halaman 14 Pengembang)
+    ========================================================================= */
+    const storybookPages = [
+      // HALAMAN 1 – SAMPUL
+      {
+        type: 'cover',
+        pageNum: 1,
+        title: "PETUALANGAN DONALD & MICKEY",
+        subtitle: "JADILAH PEMBELI CERDAS!",
+        moral: "Bijak dalam Berbelanja & Mengenal Uang",
+        narration: "Selamat datang di buku cerita digital Petualangan Donald dan Mickey: Jadilah Pembeli Cerdas! Mata pelajaran IPAS kelas 3 Sekolah Dasar, materi Bijak dalam Berbelanja, subtopik Uang. Dikembangkan oleh Rina Listyosari, S.Pd. dari SDN 1 Bulok. Ayo klik tombol Mulai Membaca!",
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('market')}
+            ${drawDonald({ x: 205, y: 245, scale: 1.06, mood: 'excited', prop: 'basket' })}
+            ${drawMickey({ x: 375, y: 248, scale: 1.06, mood: 'happy', prop: 'list' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 2 – APA ITU UANG?
+      {
+        type: 'story',
+        pageNum: 2,
+        title: "Apa Itu Uang?",
+        moral: "Uang adalah alat pembayaran yang sah untuk membeli kebutuhan sehari-hari.",
+        narration: "Pagi itu Donald dan Mickey duduk santai sambil melihat buku pelajaran IPAS. Donald bertanya tentang kegunaan uang dalam kehidupan sehari-hari. Mickey menjelaskan dengan ramah bahwa uang adalah alat pembayaran yang sah. Dengan uang, kita dapat membeli makanan sehat, buku tulis, pensil, serta membayar keperluan sekolah setiap hari.",
+        dialogues: [
+          { speaker: "Donald", color: "sky", text: "Kwek! Mickey, sebenarnya apa sih kegunaan uang yang kita bawa ke sekolah?" },
+          { speaker: "Mickey", color: "red", text: "Uang adalah alat pembayaran yang sah, Donald! Kita menggunakannya untuk membeli buku, pensil, dan makanan sehat." }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('room')}
+            <!-- Ilustrasi Edukasi Fungsi Uang -->
+            <g transform="translate(300, 102)" filter="url(#shadow3D)">
+              <rect x="-125" y="-34" width="250" height="68" rx="18" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
+              <text x="0" y="-8" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="bold" fill="#0369a1">💰 UANG = ALAT PEMBAYARAN SAH</text>
+              <text x="0" y="14" text-anchor="middle" font-family="Nunito, sans-serif" font-size="11.5" font-weight="bold" fill="#15803d">📓 Buku Tulis • ✏️ Pensil • 🥛 Susu Sehat</text>
+            </g>
+            ${drawDonald({ x: 190, y: 248, scale: 1.02, mood: 'thinking' })}
+            ${drawMickey({ x: 365, y: 248, scale: 1.02, mood: 'explain' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 3 – MENGENAL UANG RUPIAH
+      {
+        type: 'story',
+        pageNum: 3,
+        title: "Mengenal Uang Rupiah",
+        moral: "Mata uang resmi Indonesia adalah Rupiah yang terdiri dari uang logam dan uang kertas.",
+        narration: "Mickey lalu menunjukkan contoh mata uang resmi Indonesia, yaitu Rupiah. Ada dua jenis uang yang sering digunakan, yaitu uang logam dan uang kertas. Donald mengamati nilai nominalnya satu per satu dengan teliti. Mulai dari uang logam Rp500, hingga uang kertas Rp1.000, Rp2.000, Rp5.000, Rp10.000, Rp20.000, Rp50.000, dan Rp100.000.",
+        dialogues: [
+          { speaker: "Mickey", color: "red", text: "Perhatikan warna dan angkanya, Donald! Ini adalah pecahan uang logam dan uang kertas Rupiah kita." },
+          { speaker: "Donald", color: "sky", text: "Wah, warna dan nilainya berbeda-beda! Ada Rp500 sampai Rp100.000!" }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('room')}
+            <!-- Papan Koleksi Nominal Rupiah Akurat -->
+            <rect x="65" y="42" width="470" height="175" rx="20" fill="#ffffff" stroke="#f59e0b" stroke-width="3.5" filter="url(#shadow3D)"/>
+            ${drawSVGRupiah(125, 92, "Rp500", "#fde047", "#713f12", true)}
+            ${drawSVGRupiah(235, 92, "Rp1.000", "#bef264", "#14532d", false)}
+            ${drawSVGRupiah(350, 92, "Rp2.000", "#cbd5e1", "#0f172a", false)}
+            ${drawSVGRupiah(465, 92, "Rp5.000", "#fdba74", "#7c2d12", false)}
+
+            ${drawSVGRupiah(135, 165, "Rp10.000", "#d8b4fe", "#4c1d95", false)}
+            ${drawSVGRupiah(245, 165, "Rp20.000", "#86efac", "#14532d", false)}
+            ${drawSVGRupiah(355, 165, "Rp50.000", "#7dd3fc", "#0c4a6e", false)}
+            ${drawSVGRupiah(465, 165, "Rp100.000", "#fda4af", "#881337", false)}
+
+            ${drawDonald({ x: 185, y: 268, scale: 0.9, mood: 'excited' })}
+            ${drawMickey({ x: 390, y: 268, scale: 0.9, mood: 'explain' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 4 – AYO PERGI KE PASAR!
+      {
+        type: 'story',
+        pageNum: 4,
+        title: "Ayo Pergi ke Pasar!",
+        moral: "Membawa uang secukupnya dan menjaga uang dengan rapi saat pergi ke pasar.",
+        narration: "Hari ini Donald dan Mickey pergi berbelanja ke pasar tradisional yang ceria dan penuh warna. Suasana pasar tampak ramai dengan kios buah-buahan segar dan toko alat tulis. Donald membawa dompet berisi uang sakunya dengan gembira. Mickey mengingatkan Donald agar menyimpan uangnya dengan aman sebelum mulai memilih barang belanjaan.",
+        dialogues: [
+          { speaker: "Donald", color: "sky", text: "Hore! Pasar ini ramai dan penuh warna! Aku sudah membawa uang sakuku!" },
+          { speaker: "Mickey", color: "red", text: "Simpan uangmu di saku dengan rapi ya, Donald. Ayo kita belanja dengan bijak!" }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('market')}
+            ${drawDonald({ x: 215, y: 248, scale: 1.04, mood: 'excited', prop: 'money' })}
+            ${drawMickey({ x: 365, y: 248, scale: 1.04, mood: 'happy' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 5 – KEBUTUHAN ATAU KEINGINAN?
+      {
+        type: 'story',
+        pageNum: 5,
+        title: "Kebutuhan atau Keinginan?",
+        moral: "Dahulukan membeli kebutuhan pokok daripada sekadar keinginan.",
+        narration: "Di depan toko, mata Donald berbinar melihat mainan robot dan camilan warna-warni. Ia ingin membeli semuanya sekaligus. Mickey segera menjelaskan perbedaan kebutuhan dan keinginan. Kebutuhan adalah barang penting untuk hidup dan belajar, seperti buku, pensil, dan makanan sehat. Sedangkan keinginan adalah mainan atau camilan tambahan yang bisa ditunda.",
+        dialogues: [
+          { speaker: "Donald", color: "sky", text: "Wah, aku mau beli mainan robot, permen, dan keripik itu semua!" },
+          { speaker: "Mickey", color: "red", text: "Tunggu dulu, Donald! Itu hanya keinginan. Kita harus mendahulukan kebutuhan seperti buku dan pensil." }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('market')}
+            <!-- Perbandingan Kebutuhan vs Keinginan -->
+            <g transform="translate(300, 96)" filter="url(#shadow3D)">
+              <rect x="-175" y="-36" width="165" height="72" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+              <text x="-92" y="-12" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12" font-weight="bold" fill="#15803d">✅ KEBUTUHAN</text>
+              <text x="-92" y="10" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">📓 Buku • ✏️ Pensil • 🍎 Buah</text>
+
+              <rect x="10" y="-36" width="165" height="72" rx="16" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+              <text x="92" y="-12" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12" font-weight="bold" fill="#b91c1c">🎈 KEINGINAN</text>
+              <text x="92" y="10" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">🤖 Mainan • 🍭 Permen</text>
+            </g>
+            ${drawDonald({ x: 195, y: 252, scale: 1.0, mood: 'surprised' })}
+            ${drawMickey({ x: 375, y: 252, scale: 1.0, mood: 'explain' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 6 – MENGHITUNG UANG
+      {
+        type: 'story',
+        pageNum: 6,
+        title: "Menghitung Pecahan Uang",
+        moral: "Teliti menghitung jumlah pecahan uang sebelum membayar belanjaan.",
+        narration: "Sebelum membeli alat tulis, Mickey mengajak Donald berlatih menjumlahkan pecahan uang di dompetnya. Donald mengeluarkan satu lembar uang Rp5.000, satu lembar uang Rp2.000, dan satu lembar uang Rp1.000. Mickey membimbing Donald menjumlahkannya bersama-sama. Lima ribu ditambah dua ribu ditambah seribu sama dengan delapan ribu rupiah.",
+        dialogues: [
+          { speaker: "Mickey", color: "red", text: "Ayo kita hitung bersama: Rp5.000 + Rp2.000 + Rp1.000 berapa jumlahnya, Donald?" },
+          { speaker: "Donald", color: "sky", text: "Lima tambah dua tambah satu... jadi semuanya Rp8.000! Aku bisa menghitungnya!" }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('market')}
+            <!-- Visual Penjumlahan Uang -->
+            <g transform="translate(300, 96)" filter="url(#shadow3D)">
+              <rect x="-225" y="-42" width="450" height="84" rx="20" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
+              ${drawSVGRupiah(-155, 0, "Rp5.000", "#fdba74", "#7c2d12", false)}
+              <text x="-95" y="7" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="22" font-weight="bold" fill="#0284c7">+</text>
+              ${drawSVGRupiah(-35, 0, "Rp2.000", "#cbd5e1", "#0f172a", false)}
+              <text x="25" y="7" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="22" font-weight="bold" fill="#0284c7">+</text>
+              ${drawSVGRupiah(85, 0, "Rp1.000", "#bef264", "#14532d", false)}
+              <text x="172" y="7" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="bold" fill="#15803d">= Rp8.000</text>
+            </g>
+            ${drawDonald({ x: 195, y: 252, scale: 1.0, mood: 'proud' })}
+            ${drawMickey({ x: 375, y: 252, scale: 1.0, mood: 'money' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 7 – BERBELANJA DENGAN BIJAK
+      {
+        type: 'story',
+        pageNum: 7,
+        title: "Berbelanja dengan Bijak",
+        moral: "Buatlah daftar belanja dan sesuaikan belanjaan dengan uang yang dimiliki.",
+        narration: "Donald mulai bersemangat memasukkan barang ke keranjang. Agar tidak boros, Mickey mengeluarkan catatan daftar belanja yang sudah dibuat dari rumah. Mickey mengingatkan Donald untuk memeriksa label harga setiap barang. Dengan daftar belanja, kita hanya membeli barang yang benar-benar diperlukan dan tidak melebihi jumlah uang yang dibawa.",
+        dialogues: [
+          { speaker: "Mickey", color: "red", text: "Lihat daftar belanja kita, Donald. Kita hanya perlu membeli 1 buku tulis dan 1 pensil saja." },
+          { speaker: "Donald", color: "sky", text: "Baik, Mickey! Aku akan memeriksa label harganya supaya sesuai dengan uangku." }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('market')}
+            <!-- Kartu Daftar Belanja -->
+            <g transform="translate(300, 96)" filter="url(#shadow3D)">
+              <rect x="-125" y="-38" width="250" height="76" rx="16" fill="#fefce8" stroke="#eab308" stroke-width="3"/>
+              <text x="0" y="-14" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12.5" font-weight="bold" fill="#854d0e">📋 DAFTAR BELANJA BIJAK</text>
+              <text x="0" y="6" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#15803d">☑️ 1 Buku Tulis = Rp5.000</text>
+              <text x="0" y="24" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#15803d">☑️ 1 Pensil = Rp2.000</text>
+            </g>
+            ${drawDonald({ x: 195, y: 252, scale: 1.0, mood: 'happy', prop: 'basket' })}
+            ${drawMickey({ x: 380, y: 252, scale: 1.0, mood: 'explain', prop: 'list' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 8 – MENGHITUNG UANG KEMBALIAN
+      {
+        type: 'story',
+        pageNum: 8,
+        title: "Menghitung Uang Kembalian",
+        moral: "Selalu hitung kembali uang kembalian dengan jujur dan teliti di kasir.",
+        narration: "Di meja kasir, Donald membeli buku tulis seharga Rp5.000 dan pensil seharga Rp2.000. Total seluruh belanjaan Donald adalah Rp7.000. Donald menyerahkan selembar uang Rp10.000 kepada penjual. Mickey membantu Donald menghitung uang kembaliannya dengan teliti. Sepuluh ribu dikurangi tujuh ribu sama dengan tiga ribu rupiah.",
+        dialogues: [
+          { speaker: "Donald", color: "sky", text: "Total belanjaku Rp7.000 dan aku membayar dengan uang Rp10.000, Mickey!" },
+          { speaker: "Mickey", color: "red", text: "Betul! Rp10.000 dikurangi Rp7.000, jadi uang kembalianmu adalah Rp3.000. Ayo kita hitung bersama!" }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('market')}
+            <!-- Papan Transaksi Kasir Jelas -->
+            <g transform="translate(300, 95)" filter="url(#shadow3D)">
+              <rect x="-185" y="-42" width="370" height="84" rx="18" fill="#ffffff" stroke="#16a34a" stroke-width="3"/>
+              <text x="0" y="-18" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12" font-weight="bold" fill="#0369a1">🧾 Buku (Rp5.000) + Pensil (Rp2.000) = Rp7.000</text>
+              <text x="0" y="3" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">Uang Bayar: Rp10.000</text>
+              <text x="0" y="25" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="bold" fill="#15803d">Kembalian: Rp10.000 - Rp7.000 = Rp3.000</text>
+            </g>
+            ${drawDonald({ x: 195, y: 252, scale: 1.0, mood: 'excited', prop: 'money' })}
+            ${drawMickey({ x: 375, y: 252, scale: 1.0, mood: 'proud' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 9 – JANGAN LUPA MENABUNG
+      {
+        type: 'story',
+        pageNum: 9,
+        title: "Jangan Lupa Menabung!",
+        moral: "Menabung melatih hidup hemat dan menyiapkan simpanan untuk masa depan.",
+        narration: "Sesampainya di rumah, Donald masih memiliki uang kembalian sebesar Rp3.000. Mickey mengajak Donald memasukkan uang sisa belanja tersebut ke dalam celengan lucu di meja belajar. Mickey menjelaskan bahwa rajin menabung membuat kita terbiasa hidup hemat dan memiliki uang simpanan apabila sewaktu-waktu memerlukan perlengkapan sekolah baru.",
+        dialogues: [
+          { speaker: "Mickey", color: "red", text: "Ayo masukkan uang kembalian Rp3.000 itu ke celenganmu, Donald. Rajin menabung pangkal kaya!" },
+          { speaker: "Donald", color: "sky", text: "Kring! Uangku sudah masuk celengan. Senangnya punya tabungan sendiri!" }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('room')}
+            <!-- Meja & Celengan Lucu -->
+            <g transform="translate(285, 250)" filter="url(#shadow3D)">
+              <rect x="-45" y="35" width="90" height="55" rx="8" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+              <!-- Celengan Merah Muda Menggemaskan -->
+              <ellipse cx="0" cy="12" rx="34" ry="25" fill="#f472b6" stroke="#db2777" stroke-width="2.5"/>
+              <circle cx="30" cy="10" r="10" fill="#f9a8d4" stroke="#db2777" stroke-width="2"/>
+              <circle cx="33" cy="8" r="2" fill="#831843"/>
+              <circle cx="33" cy="13" r="2" fill="#831843"/>
+              <rect x="-10" y="-14" width="20" height="5" rx="2" fill="#831843"/>
+              <circle cx="16" cy="2" r="3" fill="#0f172a"/>
+              <text x="-4" y="18" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="9" font-weight="bold" fill="#ffffff">TABUNGAN</text>
+            </g>
+            ${drawDonald({ x: 175, y: 248, scale: 1.0, mood: 'happy', prop: 'coin' })}
+            ${drawMickey({ x: 405, y: 248, scale: 1.0, mood: 'proud', prop: 'handsUp' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 10 – PEMBELI YANG CERDAS
+      {
+        type: 'story',
+        pageNum: 10,
+        title: "Donald Menjadi Pembeli Cerdas",
+        moral: "Pembeli cerdas selalu berpikir sebelum membeli dan tidak menghamburkan uang.",
+        narration: "Kini Donald sudah memahami cara menggunakan uang dengan bijak. Setiap kali berbelanja, ia tidak lagi terburu-buru membeli barang yang tidak diperlukan. Donald selalu memeriksa harga barang, menghitung uang dengan teliti, mendahulukan kebutuhan sekolah, dan tidak pernah menghabiskan seluruh uang sakunya sekaligus.",
+        dialogues: [
+          { speaker: "Donald", color: "sky", text: "Sekarang aku tahu! Membeli barang sesuai kebutuhan dan menyisakan uang untuk ditabung itu hebat!" },
+          { speaker: "Mickey", color: "red", text: "Aku bangga padamu, Donald! Kamu sudah menjadi pembeli yang cerdas dan hemat!" }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('market')}
+            <!-- Lencana Pembeli Cerdas -->
+            <g transform="translate(295, 95)" filter="url(#shadow3D)">
+              <rect x="-125" y="-26" width="250" height="52" rx="24" fill="#0284c7" stroke="#ffffff" stroke-width="3.5"/>
+              <text x="0" y="6" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="bold" fill="#fde047">🏆 PEMBELI CERDAS &amp; HEMAT</text>
+            </g>
+            ${drawDonald({ x: 205, y: 248, scale: 1.05, mood: 'proud', prop: 'handsUp' })}
+            ${drawMickey({ x: 375, y: 248, scale: 1.05, mood: 'proud', prop: 'handsUp' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 11 – PELAJARAN BERHARGA
+      {
+        type: 'story',
+        pageNum: 11,
+        isSummaryPage: true,
+        title: "Pelajaran Berharga Hari Ini",
+        moral: "Lima kebiasaan bijak berbelanja untuk diterapkan setiap hari.",
+        narration: "Donald mengucapkan terima kasih kepada Mickey karena telah mengajarinya cara mengelola uang dengan baik. Mereka berdua merangkum lima aturan penting bagi setiap pembeli cerdas agar terhindar dari sikap boros dan selalu bertanggung jawab terhadap uang yang dimiliki.",
+        summaryPoints: [
+          "1. Gunakan uang sesuai kebutuhan.",
+          "2. Jangan boros.",
+          "3. Periksa harga barang dengan cermat.",
+          "4. Hitung uang dan kembalian dengan teliti.",
+          "5. Sisihkan uang untuk menabung."
+        ],
+        dialogues: [
+          { speaker: "Donald", color: "sky", text: "Terima kasih, Mickey! Lima pelajaran ini akan selalu aku ingat setiap hari!" }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('room')}
+            <g transform="translate(295, 88)" filter="url(#shadow3D)">
+              <rect x="-145" y="-24" width="290" height="48" rx="18" fill="#fef08a" stroke="#eab308" stroke-width="3"/>
+              <text x="0" y="6" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="bold" fill="#713f12">🌟 5 KUNCI BIJAK BERBELANJA 🌟</text>
+            </g>
+            ${drawDonald({ x: 200, y: 248, scale: 1.02, mood: 'happy' })}
+            ${drawMickey({ x: 375, y: 248, scale: 1.02, mood: 'explain' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 12 – AYO JADI PEMBELI CERDAS!
+      {
+        type: 'story',
+        pageNum: 12,
+        isClosingStory: true,
+        title: "Ayo Jadi Pembeli Cerdas!",
+        moral: "Praktikkan perilaku hemat dan bijak berbelanja mulai dari sekarang!",
+        narration: "Sekarang giliran teman-teman kelas 3 SD untuk mempraktikkan pelajaran seru dari Donald dan Mickey. Ingatlah selalu untuk menghargai setiap rupiah yang diberikan orang tua, membeli barang yang bermanfaat, dan rajin menabung di celengan setiap hari.",
+        closingBanner: "UANG HARUS DIGUNAKAN DENGAN BIJAK. BELILAH YANG DIBUTUHKAN, BUKAN HANYA YANG DIINGINKAN. JANGAN LUPA MENABUNG!",
+        dialogues: [
+          { speaker: "Donald & Mickey", color: "amber", text: "Ayo teman-teman SDN 1 Bulok dan seluruh Indonesia, jadilah pembeli cerdas mulai hari ini!" }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 600 400" class="w-full h-full object-cover">
+            ${getSVGDefs()}
+            ${drawMarketScene('market')}
+            <text x="130" y="145" font-size="26">⭐</text>
+            <text x="455" y="145" font-size="26">⭐</text>
+            <text x="290" y="115" font-size="28">🎉</text>
+            ${drawDonald({ x: 205, y: 248, scale: 1.06, mood: 'excited', prop: 'handsUp' })}
+            ${drawMickey({ x: 375, y: 248, scale: 1.06, mood: 'proud', prop: 'handsUp' })}
+          </svg>
+        `
+      },
+
+      // HALAMAN 13 – HALAMAN REFLEKSI
+      {
+        type: 'reflection',
+        pageNum: 13,
+        title: "SUDAHKAH AKU MENJADI PEMBELI CERDAS?",
+        narration: "Sudahkah aku menjadi pembeli cerdas? Ayo jawab lima pertanyaan refleksi berikut bersama guru atau temanmu. Lalu selesaikan tantangan aktivitas: Jika kamu memiliki uang Rp10.000, barang apa yang akan kamu beli dan berapa uang yang akan kamu tabung?",
+        questions: [
+          "1. Apa fungsi uang dalam kehidupan sehari-hari?",
+          "2. Apa perbedaan uang kertas dan uang logam?",
+          "3. Apa perbedaan kebutuhan dan keinginan?",
+          "4. Mengapa kita harus menghitung uang kembalian?",
+          "5. Mengapa kita perlu menabung?"
+        ],
+        activityPrompt: "Jika kamu memiliki uang Rp10.000, barang apa yang akan kamu beli dan berapa uang yang akan kamu tabung?"
+      },
+
+      // HALAMAN 14 – IDENTITAS PENGEMBANG
+      {
+        type: 'developer',
+        pageNum: 14,
+        title: "IDENTITAS PENGEMBANG MEDIA",
+        narration: "Profil pengembang media pembelajaran storybook digital Petualangan Donald dan Mickey. Nama: Rina Listyosari, S.Pd. Jabatan: Guru IPAS. Sekolah: SDN 1 Bulok. Judul Media: Petualangan Donald dan Mickey. Materi: Bijak dalam Berbelanja, Subtopik: Uang. Media storybook ini dikembangkan untuk membantu siswa memahami konsep uang dan membiasakan perilaku bijak dalam berbelanja."
+      }
+    ];
+
+    /* =========================================================================
+       4. RENDER HALAMAN & LOGIKA INTERAKTIF
+    ========================================================================= */
+    function initPageDropdown() {
+      const sel = document.getElementById('page-selector');
+      sel.innerHTML = storybookPages.map((p, idx) => `
+        <option value="${idx}">Hal. ${p.pageNum}: ${p.title.substring(0, 24)}${p.title.length > 24 ? '...' : ''}</option>
+      `).join('');
+    }
+
+    function renderPage() {
+      stopNarration();
+      const stage = document.getElementById('book-stage');
+      const idx = state.pageIndex;
+      const page = storybookPages[idx];
+      const animClass = state.direction === 'next' ? 'anim-next' : 'anim-prev';
+
+      document.getElementById('page-badge').textContent = `Halaman ${page.pageNum} / ${storybookPages.length}`;
+      document.getElementById('page-selector').value = idx;
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-next').disabled = idx === storybookPages.length - 1;
+
+      if (page.type === 'cover') {
+        stage.innerHTML = `
+          <div class="${animClass} flex-1 grid grid-cols-1 lg:grid-cols-12 h-full">
+            <!-- Ilustrasi Besar Sampul -->
+            <div class="lg:col-span-7 relative min-h-[260px] lg:h-full overflow-hidden border-b-4 lg:border-b-0 lg:border-r-4 border-amber-200">
+              ${page.svg()}
+              <span class="absolute top-3 left-3 bg-white/95 text-sky-900 font-story font-bold text-xs px-3.5 py-1.5 rounded-full shadow border-2 border-sky-300">
+                📚 IPAS KELAS 3 SD • BIJAK DALAM BERBELANJA
+              </span>
+            </div>
+
+            <!-- Panel Judul Sampul -->
+            <div class="lg:col-span-5 p-5 sm:p-7 flex flex-col justify-between bg-gradient-to-br from-sky-50 via-white to-amber-50 text-center">
+              <div class="mt-1">
+                <span class="inline-block bg-amber-100 text-amber-900 font-extrabold text-xs px-3.5 py-1 rounded-full border border-amber-300 mb-2">
+                  STORYBOOK DIGITAL PEMBELAJARAN
+                </span>
+                <h1 class="font-story text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-700 via-blue-600 to-amber-600 leading-tight">
+                  ${page.title}
+                </h1>
+                <div class="mt-2 inline-block bg-rose-600 text-white font-story font-bold text-sm sm:text-base px-4 py-1.5 rounded-2xl shadow">
+                  ${page.subtitle}
+                </div>
+              </div>
+
+              <div id="narrative-panel" class="my-4 bg-white p-4 rounded-2xl border-2 border-sky-200 text-xs sm:text-sm font-bold text-slate-700 leading-relaxed shadow-sm">
+                Ikuti petualangan seru <strong>Donald Duck</strong> dan <strong>Mickey Mouse</strong> di pasar tradisional untuk belajar mengenal uang Rupiah, menghitung kembalian, dan rajin menabung!
+              </div>
+
+              <div class="space-y-3">
+                <button onclick="nextPage()" class="btn-kid btn-green w-full py-3.5 text-lg sm:text-xl shadow-lg float-slow">
+                  📖 MULAI MEMBACA
+                </button>
+                <div class="text-xs font-extrabold text-slate-600 bg-amber-50 py-2 px-3 rounded-xl border border-amber-200">
+                  Pengembang: <span class="text-sky-900">Rina Listyosari, S.Pd. – Guru SDN 1 Bulok</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (page.type === 'reflection') {
+        stage.innerHTML = `
+          <div class="${animClass} flex-1 p-4 sm:p-6 bg-gradient-to-br from-amber-50 via-white to-sky-50 overflow-y-auto story-scroll flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-200 pb-2.5 mb-3">
+              <div>
+                <span class="bg-sky-100 text-sky-900 font-extrabold text-xs px-3 py-1 rounded-full border border-sky-300">
+                  HALAMAN 13 • REFLEKSI PEMBELAJARAN
+                </span>
+                <h2 class="font-story text-xl sm:text-2xl font-extrabold text-sky-900 mt-1">
+                  🤔 ${page.title}
+                </h2>
+              </div>
+              <div class="bg-emerald-100 text-emerald-900 font-bold text-xs px-3 py-1.5 rounded-2xl border border-emerald-300">
+                🦆🐭 Donald &amp; Mickey Siap Menyimak!
+              </div>
+            </div>
+
+            <div id="narrative-panel" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${page.questions.map((q, qIdx) => `
+                <div class="bg-white p-2.5 rounded-2xl border-2 border-sky-200 shadow-sm">
+                  <label class="block font-bold text-xs sm:text-sm text-slate-800 mb-1">${q}</label>
+                  <input
+                    type="text"
+                    value="${state.reflectionAnswers[qIdx]}"
+                    oninput="state.reflectionAnswers[${qIdx}] = this.value"
+                    placeholder="Ketik jawaban singkatmu di sini..."
+                    class="w-full px-3 py-1.5 rounded-xl border border-sky-300 bg-sky-50/40 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+              `).join('')}
+
+              <!-- Kotak Aktivitas Anggaran Rp10.000 -->
+              <div class="bg-gradient-to-r from-emerald-50 to-amber-50 p-3 rounded-2xl border-2 border-emerald-400 shadow-sm">
+                <div class="font-story font-bold text-xs sm:text-sm text-emerald-900 mb-1.5">
+                  🎯 Aktivitas Tantangan: "${page.activityPrompt}"
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value="${state.budgetItem}"
+                    oninput="state.budgetItem = this.value"
+                    placeholder="Barang dibeli (misal: Buku Rp5.000)"
+                    class="px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-bold"
+                  />
+                  <input
+                    type="text"
+                    value="${state.budgetSave}"
+                    oninput="state.budgetSave = this.value"
+                    placeholder="Uang ditabung (misal: Rp5.000)"
+                    class="px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white text-xs font-bold"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-sky-900 text-white px-4 py-2.5 rounded-2xl">
+              <span class="text-xs sm:text-sm font-bold">🌟 Hebat! Teruslah berlatih menjadi pembeli yang cerdas dan hemat!</span>
+              <button onclick="checkReflectionComplete()" class="btn-kid btn-yellow px-4 py-1.5 text-xs sm:text-sm">
+                ✅ Simpan Refleksi
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (page.type === 'developer') {
+        stage.innerHTML = `
+          <div class="${animClass} flex-1 p-5 sm:p-8 bg-gradient-to-br from-sky-50 via-white to-amber-50 flex flex-col justify-center items-center">
+            <div class="max-w-3xl w-full bg-white rounded-3xl border-4 border-sky-200 p-5 sm:p-7 shadow-md">
+              <div class="text-center mb-4">
+                <span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-3.5 py-1 rounded-full border border-amber-300">
+                  HALAMAN 14 • PROFIL PENGEMBANG
+                </span>
+                <h2 class="font-story text-2xl sm:text-3xl font-extrabold text-sky-900 mt-1.5">
+                  ${page.title}
+                </h2>
+              </div>
+
+              <div id="narrative-panel" class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                <div class="md:col-span-4 flex flex-col items-center">
+                  <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-6xl shadow-md">
+                    👩‍🏫
+                  </div>
+                  <span class="mt-2 bg-emerald-100 text-emerald-900 font-extrabold text-xs px-3 py-1 rounded-full">
+                    SDN 1 BULOK
+                  </span>
+                </div>
+
+                <div class="md:col-span-8 space-y-2 text-xs sm:text-sm">
+                  <div class="grid grid-cols-3 border-b border-slate-100 pb-1.5">
+                    <span class="font-bold text-slate-500">Nama</span>
+                    <span class="col-span-2 font-story font-bold text-base text-sky-900">Rina Listyosari, S.Pd.</span>
+                  </div>
+                  <div class="grid grid-cols-3 border-b border-slate-100 pb-1.5">
+                    <span class="font-bold text-slate-500">Jabatan</span>
+                    <span class="col-span-2 font-bold text-slate-800">Guru IPAS</span>
+                  </div>
+                  <div class="grid grid-cols-3 border-b border-slate-100 pb-1.5">
+                    <span class="font-bold text-slate-500">Sekolah</span>
+                    <span class="col-span-2 font-bold text-emerald-700">SDN 1 Bulok</span>
+                  </div>
+                  <div class="grid grid-cols-3 border-b border-slate-100 pb-1.5">
+                    <span class="font-bold text-slate-500">Judul Media</span>
+                    <span class="col-span-2 font-bold text-amber-700">Petualangan Donald &amp; Mickey</span>
+                  </div>
+                  <div class="grid grid-cols-3">
+                    <span class="font-bold text-slate-500">Materi / Subtopik</span>
+                    <span class="col-span-2 font-bold text-slate-800">Bijak dalam Berbelanja / Uang</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-center">
+                <p class="font-bold text-amber-950 text-xs sm:text-sm leading-relaxed">
+                  "Media storybook ini dikembangkan untuk membantu siswa memahami konsep uang dan membiasakan perilaku bijak dalam berbelanja."
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // HALAMAN 2–12: HALAMAN CERITA UTAMA 16:9
+        const dialogueHTML = (page.dialogues || []).map(d => {
+          const boxStyle = d.color === 'sky' ? 'border-sky-400 bg-sky-50/90' :
+                           d.color === 'red' ? 'border-rose-400 bg-rose-50/90' :
+                           'border-amber-400 bg-amber-50/90';
+          const badgeStyle = d.color === 'sky' ? 'bg-sky-600 text-white' :
+                             d.color === 'red' ? 'bg-rose-600 text-white' :
+                             'bg-amber-600 text-white';
+          return `
+            <div class="dialogue-box ${boxStyle}">
+              <span class="inline-block ${badgeStyle} font-story font-bold text-[11px] px-2.5 py-0.5 rounded-full mb-0.5">
+                💬 ${d.speaker}
+              </span>
+              <p class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">"${d.text}"</p>
+            </div>
+          `;
+        }).join('');
+
+        const summaryHTML = page.isSummaryPage ? `
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-2.5 my-2 space-y-1">
+            ${page.summaryPoints.map(pt => `<div class="text-xs font-extrabold text-emerald-950">✅ ${pt}</div>`).join('')}
+          </div>
+        ` : '';
+
+        const closingHTML = page.isClosingStory ? `
+          <div class="bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-story font-extrabold text-center p-3 rounded-2xl text-xs sm:text-sm shadow my-2 leading-snug">
+            🌟 "${page.closingBanner}"
+          </div>
+        ` : '';
+
+        stage.innerHTML = `
+          <div class="${animClass} flex-1 grid grid-cols-1 lg:grid-cols-12 h-full">
+            <!-- Sisi Kiri: Ilustrasi Kartun 3D Dominan -->
+            <div class="lg:col-span-7 relative min-h-[250px] lg:h-full overflow-hidden border-b-4 lg:border-b-0 lg:border-r-4 border-amber-200 bg-sky-100">
+              ${page.svg()}
+              <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2">
+                <span class="bg-sky-700 text-white font-story font-bold text-xs px-3 py-1 rounded-full shadow">
+                  Halaman ${page.pageNum}
+                </span>
+                <span class="bg-white/95 text-amber-900 font-extrabold text-xs px-3 py-1 rounded-full shadow border border-amber-300">
+                  💡 ${page.moral}
+                </span>
+              </div>
+            </div>
+
+            <!-- Sisi Kanan: Judul, Narasi 40-70 Kata & Dialog Donald & Mickey -->
+            <div id="narrative-panel" class="lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between bg-white overflow-y-auto story-scroll">
+              <div>
+                <h2 class="font-story text-xl sm:text-2xl font-extrabold text-sky-900 border-b-2 border-amber-200 pb-1.5 mb-2.5">
+                  ${page.title}
+                </h2>
+                <p class="text-sm sm:text-[15px] font-semibold text-slate-700 leading-relaxed text-justify mb-2.5">
+                  ${page.narration}
+                </p>
+                ${summaryHTML}
+                ${closingHTML}
+              </div>
+
+              <div class="space-y-2 mt-1">
+                ${dialogueHTML}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function nextPage() {
+      if (state.pageIndex < storybookPages.length - 1) {
+        playFlipSFX();
+        state.direction = 'next';
+        state.pageIndex++;
+        renderPage();
+      }
+    }
+
+    function prevPage() {
+      if (state.pageIndex > 0) {
+        playFlipSFX();
+        state.direction = 'prev';
+        state.pageIndex--;
+        renderPage();
+      }
+    }
+
+    function jumpToPage(idx) {
+      if (idx >= 0 && idx < storybookPages.length) {
+        playFlipSFX();
+        state.direction = idx >= state.pageIndex ? 'next' : 'prev';
+        state.pageIndex = idx;
+        renderPage();
+      }
+    }
+
+    function readCurrentPage() {
+      const page = storybookPages[state.pageIndex];
+      let text = `${page.title}. ${page.narration}`;
+      if (page.summaryPoints) {
+        text += ` ${page.summaryPoints.join('. ')}.`;
+      }
+      if (page.closingBanner) {
+        text += ` ${page.closingBanner}`;
+      }
+      if (page.dialogues) {
+        const dText = page.dialogues.map(d => `${d.speaker} berkata: ${d.text}`).join('. ');
+        text += ` ${dText}`;
+      }
+      if (page.questions) {
+        text += ` ${page.questions.join('. ')}. ${page.activityPrompt}`;
+      }
+      speakIndonesian(text);
+    }
+
+    function checkReflectionComplete() {
+      playSparkleSFX();
+      speakIndonesian("Hebat sekali! Jawaban refleksimu sudah tersimpan. Kamu adalah pembeli cerdas yang hemat dan suka menabung!");
+    }
+
+    // Navigasi keyboard panah kiri & kanan
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+    });
+
+    window.onload = function () {
+      initPageDropdown();
+      renderPage();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    };
+  </script>
+</body>
+</html>
